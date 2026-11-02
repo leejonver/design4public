@@ -136,7 +136,7 @@
   --shadow-focus: 0 0 0 3px rgba(24, 24, 24, 0.16);
 
   /* ---- Layout ---- */
-  --container: 1760px;
+  --container: 2240px;
   --container-narrow: 760px;
   --gutter: clamp(20px, 4vw, 64px);
   --grid-gap: clamp(12px, 1.6vw, 28px);
@@ -1121,9 +1121,6 @@ img {
 /* ============================================================
    Project detail masthead (split panel | image, nav on seam)
    ============================================================ */
-body:has(.d4p-project-detail) {
-  --container: 2240px;
-}
 .d4p-project-detail {
   container-type: inline-size;
 }
