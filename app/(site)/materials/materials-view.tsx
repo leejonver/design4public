@@ -156,7 +156,11 @@ function MaterialsListView({
     const extras = materials
       .map((m) => m.categoryName)
       .filter((name): name is string => typeof name === "string" && name.length > 0 && !categories.includes(name));
-    return ["전체", ...categories, ...new Set(extras)];
+    const merged = [...categories, ...new Set(extras)];
+    // Keep "기타" at the end of the category list (matching standard Korean catalog UX).
+    const named = merged.filter((name) => name !== "기타");
+    const others = merged.filter((name) => name === "기타");
+    return ["전체", ...named, ...others];
   }, [categories, materials]);
 
   const filtered = useMemo(() => {

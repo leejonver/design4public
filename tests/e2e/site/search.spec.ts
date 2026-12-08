@@ -52,7 +52,19 @@ test.describe('통합 검색', () => {
     const res = await request.get('/api/search?q=')
     expect(res.ok()).toBeTruthy()
     const json = await res.json()
-    expect(json.groups).toEqual({ project: [], item: [], brand: [], photo: [] })
+    expect(json.groups).toEqual({ project: [], item: [], material: [], brand: [], photo: [] })
+  })
+
+  test('제품 코드로 검색하면 해당 아이템만 반환한다 (AER001BK)', async ({ request }) => {
+    const res = await request.get('/api/search?q=AER001BK')
+    expect(res.ok()).toBeTruthy()
+    const json = await res.json()
+    expect(json.groups.item).toHaveLength(1)
+    expect(json.groups.item[0].slug).toBe('aeron-chair')
+    expect(json.groups.project).toEqual([])
+    expect(json.groups.brand).toEqual([])
+    expect(json.groups.photo).toEqual([])
+    expect(json.groups.material).toEqual([])
   })
 
   test('AI 캡션으로 사진이 검색된다 (가죽 소파)', async ({ page }) => {

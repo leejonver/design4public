@@ -6,7 +6,7 @@ test('아이템 목록에서 상태를 바로 바꾼다', async ({ page }) => {
   try {
     await page.goto('/admin/items')
     // Narrow to the seed row so items created by other specs cannot push it off page 1.
-    await page.getByPlaceholder('아이템명 또는 설명 검색').fill('아에론')
+    await page.getByPlaceholder('아이템명, 제품코드 또는 설명 검색').fill('아에론')
     // Wait for the debounced refetch to land (4 seed rows → 1) before opening the
     // select; otherwise the row re-renders under the open popup and it never settles.
     await expect(page.locator('tbody tr')).toHaveCount(1)

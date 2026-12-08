@@ -37,4 +37,22 @@ test.describe('프로젝트 목록', () => {
     await expect(page.locator('header .d4p-logotype')).toHaveCSS('font-size', '18px')
     await expect(page.locator('header nav a[href="/projects"]')).toHaveCSS('font-size', '14px')
   })
+
+  test('모바일에서 카테고리 필터가 기본 접힘 상태이며 토글로 열고 닫을 수 있다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/projects')
+
+    const toggle = page.getByRole('button', { name: '카테고리 필터' })
+    await expect(toggle).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#project-filter-options')).toBeHidden()
+
+    await toggle.click()
+    await expect(page.getByRole('button', { name: '필터 접기' })).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('#project-filter-options')).toBeVisible()
+
+    await page.getByRole('button', { name: '오피스', exact: true }).click()
+    await page.getByRole('button', { name: '필터 접기' }).click()
+    await expect(page.getByRole('button', { name: '카테고리 필터 · 오피스' })).toBeVisible()
+  })
 })
