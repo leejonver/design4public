@@ -18,6 +18,6 @@ export default async function SearchPage({
   const q = (rawQ ?? "").trim();
   const groups = q
     ? await hybridSearch(q)
-    : { project: [], item: [], brand: [], photo: [] };
+    : { project: [], item: [], material: [], brand: [], photo: [] };
   return <SearchResults query={q} groups={groups} />;
 }

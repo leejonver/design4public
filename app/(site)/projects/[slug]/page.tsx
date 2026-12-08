@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchProjectBySlug } from "@/lib/api";
-import { Container, Overline } from "@/components/site/primitives";
+import { Container } from "@/components/site/primitives";
 import { Breadcrumb } from "@/components/site/page-chrome";
 import { StickyTitle } from "@/components/site/sticky-title";
 import { ProjectMasthead } from "@/components/site/project-masthead";
-import { Gallery } from "@/components/site/gallery";
-import { ItemCard } from "@/components/site/cards";
 import { ContactButton } from "@/components/site/contact-modal";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -88,49 +86,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         }
       />
 
-      <div style={{ marginBottom: "var(--sp-8)" }}>
-        <ProjectMasthead project={project} />
-      </div>
-
-      <div style={{ marginBottom: "var(--sp-8)" }}>
-        <Overline>Gallery</Overline>
-        <div style={{ marginTop: 20 }}>
-          <Gallery images={project.gallery} />
-        </div>
-      </div>
-
-      {project.items.length > 0 && (
-        <div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-end",
-              justifyContent: "space-between",
-              marginBottom: 22,
-            }}
-          >
-            <div>
-              <Overline>Featured Items</Overline>
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 600,
-                  fontSize: "var(--fs-h4)",
-                  marginTop: 8,
-                  color: "var(--ink-900)",
-                }}
-              >
-                이 공간에 사용된 가구
-              </h2>
-            </div>
-          </div>
-          <div className="d4p-related-items">
-            {project.items.map((it) => (
-              <ItemCard key={it.id} item={it} />
-            ))}
-          </div>
-        </div>
-      )}
+      <ProjectMasthead project={project} />
     </Container>
   );
 }

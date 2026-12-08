@@ -7,7 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { Button, Callout, Card, Field, Select, Spinner, Text, TextInput, Textarea } from '@vapor-ui/core';
 import { ChevronLeftOutlineIcon, SaveOutlineIcon } from '@vapor-ui/icons';
 import MainLayout from '@/components/admin/MainLayout';
-import { PageHeader, PhotoUploader, CategorySelect, FreeTagSelect } from '@/components/admin/ui';
+import { PageHeader, PhotoUploader, CategorySelect, FreeTagSelect, EntityPicker } from '@/components/admin/ui';
 import { api } from '@/lib/admin-api';
 import type { Brand, ImageData, Item, ItemStatus } from '@/lib/admin-types';
 
@@ -27,6 +27,7 @@ export default function EditItemPage() {
   const [brands, setBrands] = useState<Brand[]>([]);
 
   const [name, setName] = useState('');
+  const [productCode, setProductCode] = useState('');
   const [description, setDescription] = useState('');
   const [mallUrl, setMallUrl] = useState('');
   const [brandId, setBrandId] = useState('');
@@ -36,12 +37,14 @@ export default function EditItemPage() {
   const [linkedPhotos, setLinkedPhotos] = useState<ImageData[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [materialIds, setMaterialIds] = useState<string[]>([]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const populate = (it: Item) => {
     setName(it.name);
+    setProductCode(it.productCode ?? '');
     setDescription(it.description);
     setMallUrl(it.mallUrl ?? '');
     setBrandId(it.brand?.id ?? '');
@@ -51,6 +54,7 @@ export default function EditItemPage() {
     setLinkedPhotos(images.filter((img) => img.projectId));
     setCategories(it.categories?.map((category) => category.id) ?? []);
     setTags(it.tags?.map((tag) => tag.name) ?? []);
+    setMaterialIds(it.materials?.map((material) => material.id) ?? []);
   };
 
   useEffect(() => {
@@ -112,6 +116,7 @@ export default function EditItemPage() {
     setSaving(true);
     const res = await api.put(`/items/${itemId}`, {
       name: name.trim(),
+      productCode: productCode.trim() || null,
       description: description.trim(),
       mallUrl: mallUrl.trim() || null,
       brandId,
@@ -125,6 +130,7 @@ export default function EditItemPage() {
       })),
       categories,
       tags,
+      materialIds,
     });
     setSaving(false);
 
@@ -193,6 +199,15 @@ export default function EditItemPage() {
                   onValueChange={setName}
                   placeholder="아이템명을 입력하세요"
                   maxLength={100}
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>제품 코드 (선택)</Field.Label>
+                <TextInput
+                  value={productCode}
+                  onValueChange={setProductCode}
+                  placeholder="예: GC1211MWP"
+                  maxLength={60}
                 />
               </Field.Root>
               <Field.Root>
@@ -294,6 +309,11 @@ export default function EditItemPage() {
               <Field.Root>
                 <Field.Label>태그</Field.Label>
                 <FreeTagSelect value={tags} onChange={setTags} />
+              </Field.Root>
+
+              <Field.Root>
+                <Field.Label>적용 마감재</Field.Label>
+                <EntityPicker kind="material" value={materialIds} onChange={setMaterialIds} />
               </Field.Root>
 
               <Field.Root>

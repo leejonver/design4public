@@ -8,7 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { embedText } from './embedding'
 import { describePhoto, VISION_MODEL } from './vision'
 
-export type IndexEntityType = 'project' | 'item' | 'photo' | 'brand'
+export type IndexEntityType = 'project' | 'item' | 'photo' | 'brand' | 'material'
 
 /** Remove an entity from the index (deleted, unpublished, or hidden). Never throws. */
 export async function deleteFromIndex(type: IndexEntityType, id: string): Promise<void> {

@@ -5,7 +5,7 @@ import { mapCategory } from '@/lib/dto'
 import type { CategoryType, TablesUpdate } from '@/lib/database.types'
 import { revalidateEntity } from '@/lib/revalidation'
 
-const CATEGORY_TYPES: readonly CategoryType[] = ['project', 'item']
+const CATEGORY_TYPES: readonly CategoryType[] = ['project', 'item', 'material']
 
 function isCategoryType(type: string | null | undefined): type is CategoryType {
   return CATEGORY_TYPES.includes(type as CategoryType)

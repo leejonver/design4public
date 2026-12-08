@@ -24,6 +24,8 @@ Legend: ✅ allowed · ❌ denied · `pub` = published-project gate · `self` = 
 | photo_items | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
 | photo_tags | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
 | brands | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
+| materials | ✅ visible only | ❌ | ✅ all | ✅ | ✅ all |
+| item_materials | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
 | categories | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
 | tags | ✅ all | ❌ | ✅ all | ✅ | ✅ all |
 | home_featured | ✅ all | ❌ | ✅ all | ✅ | ✅ all |

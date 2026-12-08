@@ -7,8 +7,8 @@ truncate table
   public.home_featured, public.site_settings,
   public.project_items, public.project_photos, public.project_categories, public.project_tags,
   public.photo_items, public.photo_tags,
-  public.item_categories, public.item_tags,
-  public.photos, public.items, public.projects, public.categories, public.tags, public.brands
+  public.item_categories, public.item_materials, public.item_tags,
+  public.photos, public.materials, public.items, public.projects, public.categories, public.tags, public.brands
   restart identity cascade;
 
 -- Brands -----------------------------------------------------------------
@@ -21,7 +21,15 @@ insert into public.categories (id, name, type) values
   ('c2222222-0000-0000-0000-000000000001', '오피스', 'project'),
   ('c2222222-0000-0000-0000-000000000002', '공공', 'project'),
   ('c2222222-0000-0000-0000-000000000003', '의자', 'item'),
-  ('c2222222-0000-0000-0000-000000000004', '책상', 'item');
+  ('c2222222-0000-0000-0000-000000000004', '책상', 'item'),
+  ('c2222222-0000-0000-0000-000000000011', '패브릭', 'material'),
+  ('c2222222-0000-0000-0000-000000000012', '인조가죽', 'material'),
+  ('c2222222-0000-0000-0000-000000000013', '천연가죽', 'material'),
+  ('c2222222-0000-0000-0000-000000000014', '라미네이트', 'material'),
+  ('c2222222-0000-0000-0000-000000000015', '무늬목', 'material'),
+  ('c2222222-0000-0000-0000-000000000016', '플라스틱', 'material'),
+  ('c2222222-0000-0000-0000-000000000017', '유리, 대리석', 'material'),
+  ('c2222222-0000-0000-0000-000000000018', '기타', 'material');
 
 -- Free tags --------------------------------------------------------------
 insert into public.tags (id, name) values
@@ -29,10 +37,19 @@ insert into public.tags (id, name) values
   ('a3333333-0000-0000-0000-000000000002', '친환경');
 
 -- Items ------------------------------------------------------------------
-insert into public.items (id, name, slug, brand_id, status, description, nara_url) values
-  ('44444444-0000-0000-0000-000000000001', '아에론 체어', 'aeron-chair', 'b1111111-0000-0000-0000-000000000001', 'available', '인체공학 오피스 체어.', 'https://mall.g2b.go.kr/aeron'),
-  ('44444444-0000-0000-0000-000000000002', '이임스 라운지', 'eames-lounge', 'b1111111-0000-0000-0000-000000000002', 'available', '라운지 체어.', null),
-  ('44444444-0000-0000-0000-000000000003', '숨김 데스크', 'hidden-desk', 'b1111111-0000-0000-0000-000000000002', 'hidden', '비노출 아이템.', null);
+insert into public.items (id, name, product_code, slug, brand_id, status, description, nara_url) values
+  ('44444444-0000-0000-0000-000000000001', '아에론 체어', 'AER001BK', 'aeron-chair', 'b1111111-0000-0000-0000-000000000001', 'available', '인체공학 오피스 체어.', 'https://mall.g2b.go.kr/aeron'),
+  ('44444444-0000-0000-0000-000000000002', '이임스 라운지', 'EAM002WL', 'eames-lounge', 'b1111111-0000-0000-0000-000000000002', 'available', '라운지 체어.', null),
+  ('44444444-0000-0000-0000-000000000003', '숨김 데스크', 'HDK003GR', 'hidden-desk', 'b1111111-0000-0000-0000-000000000002', 'hidden', '비노출 아이템.', null);
+
+-- Materials --------------------------------------------------------------
+insert into public.materials (id, name, code, slug, category_id, image_url, description, status, "order") values
+  ('77777777-0000-0000-0000-000000000001', '웜월넛', 'WWP', 'wwp', 'c2222222-0000-0000-0000-000000000014', null, '내구성이 뛰어난 라미네이트 마감재.', 'visible', 0),
+  ('77777777-0000-0000-0000-000000000002', '차콜 패브릭', 'N206', 'n206', 'c2222222-0000-0000-0000-000000000011', null, '오피스 소파·의자용 패브릭 마감재.', 'visible', 1);
+
+insert into public.item_materials (item_id, material_id) values
+  ('44444444-0000-0000-0000-000000000001', '77777777-0000-0000-0000-000000000002'),
+  ('44444444-0000-0000-0000-000000000002', '77777777-0000-0000-0000-000000000001');
 
 insert into public.item_categories (item_id, category_id) values
   ('44444444-0000-0000-0000-000000000001', 'c2222222-0000-0000-0000-000000000003'),

@@ -205,3 +205,33 @@ export async function syncPhotoItems(db: Db, photoId: string, itemIds: string[])
   const { error } = await db.from('photo_items').insert(rows)
   if (error) throw error
 }
+
+/** Replaces an item's connected materials. */
+export async function syncItemMaterials(
+  db: Db,
+  itemId: string,
+  materialIds: string[],
+): Promise<void> {
+  await db.from('item_materials').delete().eq('item_id', itemId)
+  if (!materialIds?.length) return
+  const unique = [...new Set(materialIds.filter(Boolean))]
+  if (!unique.length) return
+  const rows = unique.map((material_id) => ({ item_id: itemId, material_id }))
+  const { error } = await db.from('item_materials').insert(rows)
+  if (error) throw error
+}
+
+/** Replaces a material's connected items. */
+export async function syncMaterialItems(
+  db: Db,
+  materialId: string,
+  itemIds: string[],
+): Promise<void> {
+  await db.from('item_materials').delete().eq('material_id', materialId)
+  if (!itemIds?.length) return
+  const unique = [...new Set(itemIds.filter(Boolean))]
+  if (!unique.length) return
+  const rows = unique.map((item_id) => ({ item_id, material_id: materialId }))
+  const { error } = await db.from('item_materials').insert(rows)
+  if (error) throw error
+}

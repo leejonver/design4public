@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('프로젝트 상세', () => {
-  test('갤러리와 관련 아이템이 렌더링된다', async ({ page }) => {
+  test('히어로 이미지와 가로 썸네일 슬라이더, 사진별 관련 아이템이 렌더링된다', async ({ page }) => {
     await page.goto('/projects/gangnam-office')
     await expect(page.getByRole('heading', { level: 1, name: '강남 오피스 리노베이션' })).toBeVisible()
     await expect(page.locator('.d4p-pmast-facts')).toHaveCSS('flex-direction', 'column')
@@ -10,16 +10,19 @@ test.describe('프로젝트 상세', () => {
     // masthead shows the admin description and the photo uncropped (request 2026-09-04 #12)
     await expect(page.locator('.d4p-pmast').getByText('업무 공간 리노베이션 프로젝트.', { exact: true })).toBeVisible()
     await expect(page.locator('.d4p-pmast-slide img').first()).toHaveCSS('object-fit', 'contain')
-    // gallery tiles (3 seeded project_photos)
-    await expect(page.locator('.d4p-masonry .d4p-photo-tile').first()).toBeVisible()
-    // related items block ("이 공간에 사용된 가구")
+    // horizontal thumbnail carousel strip (3 seeded project_photos)
+    await expect(page.locator('.d4p-pmast-thumbs-wrap .d4p-pmast-thumb')).toHaveCount(3)
+    // photo 1 has no photo_items → related items section stays blank
+    await expect(page.getByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).toHaveCount(0)
+    // switching to photo 3 (which has aeron-chair tagged) surfaces aeron-chair
+    await page.locator('.d4p-pmast-thumbs-wrap .d4p-pmast-thumb').nth(2).click()
     await expect(page.getByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).toBeVisible()
     await expect(page.locator('a.d4p-card[href="/items/aeron-chair"]')).toBeVisible()
   })
 
-  test('갤러리 타일 클릭 시 라이트박스가 열린다', async ({ page }) => {
+  test('메인 이미지 클릭 시 라이트박스가 열린다', async ({ page }) => {
     await page.goto('/projects/gangnam-office')
-    await page.locator('.d4p-masonry .d4p-photo-tile').first().click()
+    await page.locator('.d4p-pmast-slide').first().click()
     await expect(page.getByRole('dialog', { name: '사진 보기' })).toBeVisible()
     await page.getByRole('button', { name: '닫기' }).click()
     await expect(page.getByRole('dialog', { name: '사진 보기' })).toHaveCount(0)
@@ -30,22 +33,12 @@ test.describe('프로젝트 상세', () => {
     expect(res?.status()).toBe(404)
   })
 
-  test('직접 연결이 없어도 파생(사진→아이템) 관련 아이템이 표시된다', async ({ page }) => {
-    // pangyo-library has zero project_items; its main photo is tagged with aeron
-    // (seed derived row), so the union surfaces aeron as a related item.
+  test('사진에 연결된 아이템만 표시되고 미연결 사진에서는 블랭크가 된다', async ({ page }) => {
+    // pangyo-library photo 1 is tagged with aeron; photo 2 has no tagged items.
     await page.goto('/projects/pangyo-library')
     await expect(page.getByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).toBeVisible()
     await expect(page.locator('a.d4p-card[href="/items/aeron-chair"]')).toBeVisible()
-  })
-
-  test('넓은 화면에서 관련 아이템 카드가 갤러리 열 너비를 따른다', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 })
-    await page.goto('/projects/gangnam-office')
-
-    const galleryTile = await page.locator('.d4p-masonry-item').first().boundingBox()
-    const itemCard = await page.locator('a.d4p-card[href="/items/aeron-chair"]').boundingBox()
-    expect(galleryTile).not.toBeNull()
-    expect(itemCard).not.toBeNull()
-    expect(Math.abs(galleryTile!.width - itemCard!.width)).toBeLessThan(1)
+    await page.locator('.d4p-pmast-thumbs-wrap .d4p-pmast-thumb').nth(1).click()
+    await expect(page.getByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).toHaveCount(0)
   })
 })

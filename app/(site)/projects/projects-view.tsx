@@ -23,6 +23,7 @@ function ProjectsListView({
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("최신순");
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const chips = ["All", ...categories];
 
@@ -65,7 +66,27 @@ function ProjectsListView({
         }
       />
       <FilterBar
-        left={<FacetRow chips={chips} value={category} onChange={setCategory} />}
+        left={
+          <div className="d4p-item-filters">
+            <button
+              type="button"
+              className="d4p-filter-chip d4p-item-filter-toggle"
+              aria-expanded={filtersOpen}
+              aria-controls="project-filter-options"
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              {filtersOpen ? "필터 접기" : "카테고리 필터"}
+              {!filtersOpen && category !== "All" && ` · ${category}`}
+            </button>
+            <div
+              id="project-filter-options"
+              className="d4p-item-filter-options"
+              data-open={filtersOpen}
+            >
+              <FacetRow chips={chips} value={category} onChange={setCategory} />
+            </div>
+          </div>
+        }
         right={
           <>
             <label className="d4p-sort">

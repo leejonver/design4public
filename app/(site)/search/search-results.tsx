@@ -7,10 +7,11 @@ import { PageHero } from "@/components/site/page-chrome";
 const SECTION_LABEL: Record<EntityType, string> = {
   project: "프로젝트",
   item: "아이템",
+  material: "마감재",
   brand: "브랜드",
   photo: "포토",
 };
-const SECTION_ORDER: EntityType[] = ["project", "item", "brand", "photo"];
+const SECTION_ORDER: EntityType[] = ["project", "item", "material", "brand", "photo"];
 
 const TILE_SIZES = "(max-width:460px) 50vw, (max-width:900px) 33vw, (max-width:1400px) 20vw, 16vw";
 

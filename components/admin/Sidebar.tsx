@@ -8,6 +8,7 @@ import {
   ImageOutlineIcon,
   DashboardOutlineIcon,
   BookmarkOutlineIcon,
+  BookOutlineIcon,
   SettingOutlineIcon,
   GroupOutlineIcon,
   HomeOutlineIcon,
@@ -22,6 +23,7 @@ export interface MenuCounts {
   photos: number;
   items: number;
   brands: number;
+  materials: number;
   categories: number;
   managers: number;
 }
@@ -37,6 +39,7 @@ const NAV = [
   { key: 'projects', href: '/admin/projects', label: '프로젝트', Icon: FolderOutlineIcon },
   { key: 'items', href: '/admin/items', label: '아이템', Icon: DashboardOutlineIcon },
   { key: 'brands', href: '/admin/brands', label: '브랜드', Icon: BookmarkOutlineIcon },
+  { key: 'materials', href: '/admin/materials', label: '마감재', Icon: BookOutlineIcon },
   { key: 'photos', href: '/admin/photos', label: '사진', Icon: ImageOutlineIcon },
   { key: 'categories', href: '/admin/categories', label: '카테고리 설정', Icon: SettingOutlineIcon },
 ] as const;

@@ -8,11 +8,12 @@
 import type {
   ProjectStatus,
   ItemStatus,
+  MaterialStatus,
   ApprovalStatus,
   CategoryType,
   UserRole,
 } from './database.types';
-export type { ProjectStatus, ItemStatus, ApprovalStatus, CategoryType };
+export type { ProjectStatus, ItemStatus, MaterialStatus, ApprovalStatus, CategoryType };
 export type ManagerRole = UserRole;
 
 /**
@@ -110,16 +111,38 @@ export interface Project {
 export interface Item {
   id: string;
   name: string; // 아이템명 (2-100자)
+  productCode?: string; // 제품 코드 (예: GC1211MWP)
   description: string; // 설명 (10-1000자)
   images: ImageData[]; // 아이템 이미지 배열
   mallUrl?: string; // 나라장터 URL (옵션)
   brand: Brand; // 소속 브랜드
   categories: Category[]; // 연결된 카테고리 (item 타입)
   tags: Tag[]; // 연결된 자유 태그
+  materials?: Material[]; // 연결된 마감재
   slug: string; // URL 친화적인 식별자
   status: ItemStatus;
   createdAt: string; // ISO 8601 형식
   updatedAt: string; // ISO 8601 형식
+}
+
+/**
+ * 마감재 인터페이스
+ * 패브릭/라미네이트/무늬목 등 소재 스와치 정보
+ */
+export interface Material {
+  id: string;
+  name: string; // 마감재명/색상명
+  code?: string; // 마감재 코드 (예: WWS, N206)
+  slug: string;
+  category?: Category | null; // 마감재 카테고리 (material 타입)
+  categoryId?: string | null;
+  imageUrl?: string; // 스와치 이미지 URL
+  description?: string; // 마감재 설명
+  status: MaterialStatus; // visible | hidden
+  order: number;
+  connectedItems?: Item[]; // 이 마감재가 적용된 아이템 목록
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**

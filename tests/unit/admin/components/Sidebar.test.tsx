@@ -43,6 +43,7 @@ describe('Sidebar Component', () => {
     expect(screen.getByText('프로젝트')).toBeInTheDocument()
     expect(screen.getByText('아이템')).toBeInTheDocument()
     expect(screen.getByText('브랜드')).toBeInTheDocument()
+    expect(screen.getByText('마감재')).toBeInTheDocument()
     expect(screen.getByText('사진')).toBeInTheDocument()
     expect(screen.getByText('카테고리 설정')).toBeInTheDocument()
   })

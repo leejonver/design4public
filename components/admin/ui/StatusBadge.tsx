@@ -3,7 +3,7 @@ import { Badge } from '@vapor-ui/core';
 type BadgeColor = 'primary' | 'hint' | 'danger' | 'success' | 'warning' | 'contrast';
 
 export interface StatusBadgeProps {
-  kind: 'project' | 'item' | 'brand' | 'approval';
+  kind: 'project' | 'item' | 'brand' | 'material' | 'approval';
   value: string;
 }
 
@@ -21,6 +21,10 @@ const STATUS_MAP: Record<StatusBadgeProps['kind'], Record<string, StatusEntry>> 
     hidden: { label: '숨김', colorPalette: 'hint' },
   },
   brand: {
+    visible: { label: '노출', colorPalette: 'success' },
+    hidden: { label: '숨김', colorPalette: 'hint' },
+  },
+  material: {
     visible: { label: '노출', colorPalette: 'success' },
     hidden: { label: '숨김', colorPalette: 'hint' },
   },

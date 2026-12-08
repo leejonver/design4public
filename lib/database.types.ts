@@ -193,6 +193,39 @@ export type Database = {
           },
         ]
       }
+      item_materials: {
+        Row: {
+          created_at: string
+          item_id: string
+          material_id: string
+        }
+        Insert: {
+          created_at?: string
+          item_id: string
+          material_id: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          material_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_materials_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_materials_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_tags: {
         Row: {
           created_at: string | null
@@ -234,6 +267,7 @@ export type Database = {
           id: string
           name: string
           nara_url: string | null
+          product_code: string | null
           slug: string
           status: string
           updated_at: string
@@ -245,6 +279,7 @@ export type Database = {
           id?: string
           name: string
           nara_url?: string | null
+          product_code?: string | null
           slug: string
           status?: string
           updated_at?: string
@@ -256,6 +291,7 @@ export type Database = {
           id?: string
           name?: string
           nara_url?: string | null
+          product_code?: string | null
           slug?: string
           status?: string
           updated_at?: string
@@ -266,6 +302,56 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      materials: {
+        Row: {
+          category_id: string | null
+          code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          order: number
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          order?: number
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          order?: number
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "materials_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
             referencedColumns: ["id"]
           },
         ]
@@ -717,7 +803,7 @@ export type Database = {
     }
     Enums: {
       project_status: "draft" | "published" | "hidden"
-      tag_type: "project" | "item" | "photo" | "brand"
+      tag_type: "project" | "item" | "photo" | "brand" | "material"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1394,7 +1480,7 @@ export const Constants = {
   public: {
     Enums: {
       project_status: ["draft", "published", "hidden"],
-      tag_type: ["project", "item", "photo", "brand"],
+      tag_type: ["project", "item", "photo", "brand", "material"],
     },
   },
   storage: {
@@ -1409,4 +1495,5 @@ export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
 export type ProjectStatus = 'draft' | 'published' | 'hidden'
 export type ItemStatus = 'available' | 'discontinued' | 'hidden'
 export type BrandStatus = 'visible' | 'hidden'
-export type CategoryType = 'project' | 'item'
+export type MaterialStatus = 'visible' | 'hidden'
+export type CategoryType = 'project' | 'item' | 'material'

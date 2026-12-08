@@ -12,6 +12,7 @@ import { ContactButton } from "@/components/site/contact-modal";
 const NAV_ITEMS = [
   { href: "/projects", label: "Projects" },
   { href: "/items", label: "Items" },
+  { href: "/materials", label: "Materials" },
   { href: "/photos", label: "Photos" },
   { href: "/brands", label: "Brands" },
 ];

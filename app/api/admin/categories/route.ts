@@ -6,7 +6,7 @@ import type { CategoryType } from '@/lib/database.types'
 import { revalidateEntity } from '@/lib/revalidation'
 import { parseListQuery } from '@/lib/list-query'
 
-const CATEGORY_TYPES: readonly CategoryType[] = ['project', 'item']
+const CATEGORY_TYPES: readonly CategoryType[] = ['project', 'item', 'material']
 
 function isCategoryType(type: string | null | undefined): type is CategoryType {
   return CATEGORY_TYPES.includes(type as CategoryType)

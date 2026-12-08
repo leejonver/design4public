@@ -7,6 +7,7 @@ export type PhotoLite = {
   url: string;
   alt: string | null;
   title: string | null;
+  items?: ItemSummary[];
 };
 
 export type Category = {
@@ -48,6 +49,7 @@ export type ItemSummary = {
   id: string;
   slug: string;
   name: string;
+  productCode?: string | null;
   description: string | null;
   naraUrl: string | null;
   image: string | null;
@@ -55,6 +57,21 @@ export type ItemSummary = {
   brandNameEn: string | null;
   brandSlug: string | null;
   categories: string[];
+  updatedAt: string;
+};
+
+export type MaterialSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  code: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  imageUrl: string | null;
+  description: string | null;
+  order: number;
+  items: ItemSummary[];
+  createdAt: string;
   updatedAt: string;
 };
 
@@ -67,6 +84,7 @@ export type ItemDetail = ItemSummary & {
   gallery: PhotoLite[];
   brand: BrandSummary | null;
   projects: ProjectSummary[];
+  materials?: MaterialSummary[];
 };
 
 export type BrandDetail = BrandSummary & {

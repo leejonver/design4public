@@ -148,7 +148,14 @@ export default function ItemsPage() {
       sortable: true,
       render: (item) => (
         <div className="min-w-0">
-          <div className="font-medium text-gray-900">{item.name}</div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-medium text-gray-900">{item.name}</span>
+            {item.productCode ? (
+              <Badge colorPalette="contrast" size="sm">
+                {item.productCode}
+              </Badge>
+            ) : null}
+          </div>
           {item.description ? (
             <div className="mt-0.5 line-clamp-1 text-xs text-gray-500">{item.description}</div>
           ) : null}
@@ -278,7 +285,7 @@ export default function ItemsPage() {
           <ListToolbar
             search={list.search}
             onSearchChange={list.setSearch}
-            searchPlaceholder="아이템명 또는 설명 검색"
+            searchPlaceholder="아이템명, 제품코드 또는 설명 검색"
             filters={
               <>
                 <FilterSelect

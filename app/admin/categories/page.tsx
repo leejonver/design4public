@@ -19,6 +19,7 @@ const PAGE_SIZE = 20;
 const TYPE_OPTIONS: { value: CategoryType; label: string }[] = [
   { value: 'project', label: '프로젝트' },
   { value: 'item', label: '아이템' },
+  { value: 'material', label: '마감재' },
 ];
 
 const TYPE_FILTER_OPTIONS: FilterSelectOption[] = [
@@ -34,14 +35,16 @@ const SORT_OPTIONS: FilterSelectOption[] = [
 const TYPE_BADGE: Record<CategoryType, { label: string; colorPalette: BadgeColor }> = {
   project: { label: '프로젝트', colorPalette: 'primary' },
   item: { label: '아이템', colorPalette: 'success' },
+  material: { label: '마감재', colorPalette: 'warning' },
 };
 
-// 카테고리명 검증 (1-20자, 한글/영문/숫자만)
+// 카테고리명 검증 (1-20자, 한글/영문/숫자/기본 구분자)
 function validateName(name: string): string | null {
   const value = name.trim();
   if (!value) return '카테고리명을 입력해주세요.';
   if (value.length < 1 || value.length > 20) return '카테고리명은 1-20자 사이여야 합니다.';
-  if (!/^[가-힣a-zA-Z0-9\s]+$/.test(value)) return '카테고리명은 한글, 영문, 숫자만 사용할 수 있습니다.';
+  if (!/^[가-힣a-zA-Z0-9\s,·/()-]+$/.test(value))
+    return '카테고리명은 한글, 영문, 숫자, 기본 구분자(,, ·, /, -, ())만 사용할 수 있습니다.';
   return null;
 }
 

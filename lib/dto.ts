@@ -6,13 +6,15 @@
 //   - tags: free-form (no type), attach to project/item/photo. project_tags/item_tags/photo_tags.
 // Brand has neither.
 
-import type { Brand, Category, Item, Photo, Project, Tag, ImageData, Manager } from '@/lib/admin-types'
+import type { Brand, Category, Item, Material, Photo, Project, Tag, ImageData, Manager } from '@/lib/admin-types'
 import type { Tables } from './database.types'
 
 // ---- select strings ----
 export const BRAND_SELECT = '*'
 export const ITEM_SELECT =
-  '*, brands(*), item_categories(categories(*)), item_tags(tags(*)), photo_items(is_main, order, photos(*, project_photos(project_id)))'
+  '*, brands(*), item_categories(categories(*)), item_tags(tags(*)), item_materials(materials(*, categories(*))), photo_items(is_main, order, photos(*, project_photos(project_id)))'
+export const MATERIAL_SELECT =
+  '*, categories(*), item_materials(items(*, brands(*), photo_items(is_main, order, photos(*))))'
 export const PROJECT_SELECT =
   '*, project_categories(categories(*)), project_tags(tags(*)), project_items(items(*, brands(*))), project_photos(is_main, order, photos(*, photo_items(items(id))))'
 export const PHOTO_SELECT =
@@ -84,16 +86,53 @@ export function mapBrand(r: Row): Brand {
   }
 }
 
+export function mapMaterial(r: Row): Material {
+  return {
+    id: r.id,
+    name: r.name,
+    code: r.code ?? undefined,
+    slug: r.slug,
+    categoryId: r.category_id ?? null,
+    category: r.categories ? mapCategory(r.categories) : null,
+    imageUrl: r.image_url ?? undefined,
+    description: r.description ?? '',
+    status: r.status ?? 'visible',
+    order: r.order ?? 0,
+    connectedItems: (r.item_materials ?? [])
+      .map((j: Row) => j.items)
+      .filter(Boolean)
+      .map(mapItem),
+    ...ts(r),
+  }
+}
+
 export function mapItem(r: Row): Item {
   return {
     id: r.id,
     name: r.name,
+    productCode: r.product_code ?? undefined,
     description: r.description ?? '',
     images: mapImagesFromPhotos(r.photo_items),
     mallUrl: r.nara_url ?? undefined,
     brand: r.brands ? mapBrand(r.brands) : (undefined as unknown as Brand),
     categories: mapCategoriesJoin(r.item_categories),
     tags: mapTagsJoin(r.item_tags),
+    materials: (r.item_materials ?? [])
+      .map((j: Row) => j.materials)
+      .filter(Boolean)
+      .map((m: Row) => ({
+        id: m.id,
+        name: m.name,
+        code: m.code ?? undefined,
+        slug: m.slug,
+        categoryId: m.category_id ?? null,
+        category: m.categories ? mapCategory(m.categories) : null,
+        imageUrl: m.image_url ?? undefined,
+        description: m.description ?? '',
+        status: m.status ?? 'visible',
+        order: m.order ?? 0,
+        ...ts(m),
+      })),
     slug: r.slug,
     status: r.status,
     ...ts(r),

@@ -10,12 +10,12 @@ import {
   ImageOutlineIcon,
 } from '@vapor-ui/icons';
 import { api } from '@/lib/admin-api';
-import type { Brand, Item, Project } from '@/lib/admin-types';
+import type { Brand, Item, Material, Project } from '@/lib/admin-types';
 import SearchInput from './SearchInput';
 import ImagePlaceholder from './ImagePlaceholder';
 
 export interface EntityPickerProps {
-  kind: 'item' | 'project' | 'brand';
+  kind: 'item' | 'project' | 'brand' | 'material';
   value: string[];
   onChange: (ids: string[]) => void;
 }
@@ -40,16 +40,33 @@ function brandToOption(brand: Brand): Option {
   return { id: brand.id, label: brand.name || brand.nameKo, thumb: brand.logoImageUrl };
 }
 
+function materialToOption(material: Material): Option {
+  const label =
+    material.code && material.code.toLowerCase() !== material.name.toLowerCase()
+      ? `${material.code} · ${material.name}`
+      : material.name;
+  return { id: material.id, label, thumb: material.imageUrl };
+}
+
+function mapRowsToOptions(kind: EntityPickerProps['kind'], rows: unknown[]): Option[] {
+  if (kind === 'item') return (rows as Item[]).map(itemToOption);
+  if (kind === 'project') return (rows as Project[]).map(projectToOption);
+  if (kind === 'brand') return (rows as Brand[]).map(brandToOption);
+  return (rows as Material[]).map(materialToOption);
+}
+
 const ENDPOINTS: Record<EntityPickerProps['kind'], string> = {
   item: '/items',
   project: '/projects',
   brand: '/brands',
+  material: '/materials',
 };
 
 const TRIGGER_LABELS: Record<EntityPickerProps['kind'], string> = {
   item: '아이템 선택',
   project: '프로젝트 선택',
   brand: '브랜드 선택',
+  material: '마감재 선택',
 };
 
 export default function EntityPicker({
@@ -64,12 +81,46 @@ export default function EntityPicker({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Resolve labels/thumbs for any selected IDs not yet cached in `known`
+  // (fixes UUIDs showing up when total entities exceed the dialog page limit).
+  const missingKey = value.filter((id) => !known[id]).join(',');
   useEffect(() => {
+    if (!missingKey) return;
+    let active = true;
+    const ids = missingKey.split(',');
+    const endpoint = ENDPOINTS[kind];
+    api
+      .get<{ items: unknown[]; total: number }>(endpoint, {
+        ids: missingKey,
+        limit: Math.max(ids.length, 50),
+      })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const mapped = mapRowsToOptions(kind, res.data.items);
+        setKnown((prev) => {
+          const next = { ...prev };
+          mapped.forEach((opt) => {
+            next[opt.id] = opt;
+          });
+          return next;
+        });
+      })
+      .catch(() => {
+        // best-effort label hydration
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind, missingKey]);
+
+  // Load picker dialog choices only when open (or searching inside the dialog).
+  useEffect(() => {
+    if (!open) return;
     let active = true;
     setLoading(true);
     setError(null);
     const params: Record<string, string | number> = {
-      limit: 200,
+      limit: 500,
       ...(search.trim() ? { search: search.trim() } : {}),
     };
     const endpoint = ENDPOINTS[kind];
@@ -78,10 +129,7 @@ export default function EntityPicker({
       .then((res) => {
         if (!active) return;
         if (res.success && res.data) {
-          let mapped: Option[];
-          if (kind === 'item') mapped = (res.data.items as Item[]).map(itemToOption);
-          else if (kind === 'project') mapped = (res.data.items as Project[]).map(projectToOption);
-          else mapped = (res.data.items as Brand[]).map(brandToOption);
+          const mapped = mapRowsToOptions(kind, res.data.items);
           setOptions(mapped);
           setKnown((prev) => {
             const next = { ...prev };
@@ -103,7 +151,7 @@ export default function EntityPicker({
     return () => {
       active = false;
     };
-  }, [kind, search]);
+  }, [kind, search, open]);
 
   const toggle = (id: string) => {
     onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);

@@ -66,16 +66,18 @@ describe('revalidateEntity mapping', () => {
     ])
   })
 
-  it('item (with slug) → home, list, sitemap, own detail, project+brand+photo detail tags', () => {
+  it('item (with slug) → home, list, materials, sitemap, own detail, project+brand+photo+material detail tags', () => {
     revalidateEntity('item', 'my-item')
     expect(ops()).toEqual([
       ['path', '/'],
       ['path', '/items'],
+      ['path', '/materials'],
       ['path', '/sitemap.xml'],
       ['path', '/items/my-item'],
       ['tag', 'sb:projects'],
       ['tag', 'sb:brands'],
       ['tag', 'sb:photos'],
+      ['tag', 'sb:materials'],
     ])
   })
 
@@ -106,17 +108,29 @@ describe('revalidateEntity mapping', () => {
     ])
   })
 
-  it('category → home, lists, photos, all detail tags', () => {
+  it('material → materials list, sitemap, material+item detail tags', () => {
+    revalidateEntity('material', 'wwp')
+    expect(ops()).toEqual([
+      ['path', '/materials'],
+      ['path', '/sitemap.xml'],
+      ['tag', 'sb:materials'],
+      ['tag', 'sb:items'],
+    ])
+  })
+
+  it('category → home, lists, photos, materials, all detail tags', () => {
     revalidateEntity('category')
     expect(ops()).toEqual([
       ['path', '/'],
       ['path', '/projects'],
       ['path', '/items'],
       ['path', '/photos'],
+      ['path', '/materials'],
       ['tag', 'sb:projects'],
       ['tag', 'sb:items'],
       ['tag', 'sb:brands'],
       ['tag', 'sb:photos'],
+      ['tag', 'sb:materials'],
     ])
   })
 

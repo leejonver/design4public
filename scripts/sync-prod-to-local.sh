@@ -67,6 +67,7 @@ docker exec "$LOCAL_DB_CONTAINER" \
     TRUNCATE TABLE
       public.home_featured,
       public.item_categories,
+      public.item_materials,
       public.item_tags,
       public.photo_items,
       public.photo_tags,
@@ -77,6 +78,7 @@ docker exec "$LOCAL_DB_CONTAINER" \
       public.search_index,
       public.site_settings,
       public.photos,
+      public.materials,
       public.items,
       public.projects,
       public.tags,

@@ -3,7 +3,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { requireUser, requireRole, authErrorResponse } from '@/lib/auth'
 import { ITEM_SELECT, mapItem } from '@/lib/dto'
 import { uniqueSlug } from '@/lib/slug'
-import { syncItemPhotos, syncCategories, syncFreeTags } from '@/lib/image-sync'
+import { syncItemPhotos, syncCategories, syncFreeTags, syncItemMaterials } from '@/lib/image-sync'
 import { revalidateEntity } from '@/lib/revalidation'
 import { reindexEntity } from '@/lib/search/indexer'
 import { orIlike } from '@/lib/pg-filter'
@@ -17,10 +17,12 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status')
     const brandId = searchParams.get('brandId')
     const search = searchParams.get('search')
+    const idsParam = searchParams.get('ids')
+    const ids = idsParam ? idsParam.split(',').map((s) => s.trim()).filter(Boolean) : []
     const { page, limit, offset, sortCol, ascending } = parseListQuery(searchParams, {
-      sortable: ['created_at', 'name'],
+      sortable: ['created_at', 'name', 'product_code'],
       defaultSort: 'created_at',
-      defaultLimit: 10,
+      defaultLimit: ids.length > 0 ? Math.max(ids.length, 50) : 10,
     })
 
     let query = supabase
@@ -28,10 +30,11 @@ export async function GET(request: NextRequest) {
       .select(ITEM_SELECT, { count: 'exact' })
       .order(sortCol, { ascending })
 
+    if (ids.length > 0) query = query.in('id', ids)
     if (status && status !== 'all')
       query = query.eq('status', status as 'available' | 'discontinued' | 'hidden')
     if (brandId) query = query.eq('brand_id', brandId)
-    const orFilter = orIlike(['name', 'description'], search ?? '')
+    const orFilter = orIlike(['name', 'product_code', 'description'], search ?? '')
     if (orFilter) query = query.or(orFilter)
     query = query.range(offset, offset + limit - 1)
 
@@ -57,7 +60,7 @@ export async function POST(request: NextRequest) {
     await requireRole('content_manager')
     const supabase = await createServerSupabase()
     const body = await request.json()
-    const { name, description, mallUrl, brandId, images, categories, tags, status } = body
+    const { name, productCode, description, mallUrl, brandId, images, categories, tags, materialIds, status } = body
 
     if (!name) {
       return NextResponse.json({ success: false, error: '아이템 이름은 필수입니다.' }, { status: 400 })
@@ -68,10 +71,13 @@ export async function POST(request: NextRequest) {
       return !!data
     })
 
+    const normalizedCode = typeof productCode === 'string' && productCode.trim() ? productCode.trim() : null
+
     const { data: item, error } = await supabase
       .from('items')
       .insert({
         name,
+        product_code: normalizedCode,
         description: description ?? null,
         brand_id: brandId ?? null,
         nara_url: mallUrl ?? null,
@@ -85,6 +91,9 @@ export async function POST(request: NextRequest) {
     await syncItemPhotos(supabase, item.id, images ?? [])
     await syncCategories(supabase, 'item_categories', 'item_id', item.id, categories ?? [])
     await syncFreeTags(supabase, 'item_tags', 'item_id', item.id, tags ?? [])
+    if (Array.isArray(materialIds)) {
+      await syncItemMaterials(supabase, item.id, materialIds)
+    }
 
     const { data: full } = await supabase
       .from('items')

@@ -34,4 +34,15 @@ describe("ProjectsView", () => {
     expect(list).toHaveAttribute("aria-pressed", "true");
     expect(container.querySelector(".d4p-list")).toBeInTheDocument();
   });
+
+  it("toggles mobile category filter panel and reflects active category when collapsed", () => {
+    render(<ProjectsView projects={projects} categories={["오피스", "공공"]} count={2} />);
+    const toggle = screen.getByRole("button", { name: "카테고리 필터" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "필터 접기" })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "오피스" }));
+    fireEvent.click(screen.getByRole("button", { name: "필터 접기" }));
+    expect(screen.getByRole("button", { name: "카테고리 필터 · 오피스" })).toHaveAttribute("aria-expanded", "false");
+  });
 });

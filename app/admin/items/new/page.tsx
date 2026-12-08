@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Button, Callout, Card, Field, Select, Spinner, Text, TextInput, Textarea } from '@vapor-ui/core';
 import { ChevronLeftOutlineIcon, SaveOutlineIcon } from '@vapor-ui/icons';
 import MainLayout from '@/components/admin/MainLayout';
-import { PageHeader, PhotoUploader, CategorySelect, FreeTagSelect } from '@/components/admin/ui';
+import { PageHeader, PhotoUploader, CategorySelect, FreeTagSelect, EntityPicker } from '@/components/admin/ui';
 import { api } from '@/lib/admin-api';
 import type { Brand, ImageData, ItemStatus } from '@/lib/admin-types';
 
@@ -22,6 +22,7 @@ export default function NewItemPage() {
 
   const [brands, setBrands] = useState<Brand[]>([]);
   const [name, setName] = useState('');
+  const [productCode, setProductCode] = useState('');
   const [description, setDescription] = useState('');
   const [mallUrl, setMallUrl] = useState('');
   const [brandId, setBrandId] = useState('');
@@ -29,6 +30,7 @@ export default function NewItemPage() {
   const [photos, setPhotos] = useState<ImageData[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [materialIds, setMaterialIds] = useState<string[]>([]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,7 @@ export default function NewItemPage() {
     setSaving(true);
     const res = await api.post('/items', {
       name: name.trim(),
+      productCode: productCode.trim() || null,
       description: description.trim(),
       mallUrl: mallUrl.trim() || null,
       brandId,
@@ -81,6 +84,7 @@ export default function NewItemPage() {
       images: photos.map((p, i) => ({ url: p.url, title: p.title, isMain: p.isMain, order: i })),
       categories,
       tags,
+      materialIds,
     });
     setSaving(false);
 
@@ -122,6 +126,15 @@ export default function NewItemPage() {
                   onValueChange={setName}
                   placeholder="아이템명을 입력하세요"
                   maxLength={100}
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>제품 코드 (선택)</Field.Label>
+                <TextInput
+                  value={productCode}
+                  onValueChange={setProductCode}
+                  placeholder="예: GC1211MWP"
+                  maxLength={60}
                 />
               </Field.Root>
               <Field.Root>
@@ -192,6 +205,11 @@ export default function NewItemPage() {
               <Field.Root>
                 <Field.Label>태그</Field.Label>
                 <FreeTagSelect value={tags} onChange={setTags} />
+              </Field.Root>
+
+              <Field.Root>
+                <Field.Label>적용 마감재</Field.Label>
+                <EntityPicker kind="material" value={materialIds} onChange={setMaterialIds} />
               </Field.Root>
 
               <Field.Root>

@@ -10,6 +10,7 @@ export type RevalidateEntity =
   | 'item'
   | 'brand'
   | 'photo'
+  | 'material'
   | 'category'
   | 'tag'
   | 'site_settings'
@@ -31,10 +32,12 @@ const PROJECTS_LIST: Target = { path: '/projects' }
 const ITEMS_LIST: Target = { path: '/items' }
 const BRANDS_LIST: Target = { path: '/brands' }
 const PHOTOS_LIST: Target = { path: '/photos' }
+const MATERIALS_LIST: Target = { path: '/materials' }
 const PROJECT_DETAILS: Target = { tag: 'sb:projects' }
 const ITEM_DETAILS: Target = { tag: 'sb:items' }
 const BRAND_DETAILS: Target = { tag: 'sb:brands' }
 const PHOTO_DETAILS: Target = { tag: 'sb:photos' }
+const MATERIAL_DETAILS: Target = { tag: 'sb:materials' }
 
 /**
  * The exact set of cache targets a mutation of `type` (optionally a specific
@@ -59,11 +62,13 @@ function targetsFor(type: RevalidateEntity, slug?: string): Target[] {
       return [
         HOME,
         ITEMS_LIST,
+        MATERIALS_LIST,
         SITEMAP,
         slug ? { path: `/items/${slug}` } : ITEM_DETAILS,
         PROJECT_DETAILS, // project detail lists connected items
         BRAND_DETAILS, // brand detail lists its items
         PHOTO_DETAILS, // photo detail's "이 사진 속 가구" block (M5)
+        MATERIAL_DETAILS, // material modal lists linked items
       ]
     case 'brand':
       return [
@@ -86,16 +91,25 @@ function targetsFor(type: RevalidateEntity, slug?: string): Target[] {
         BRAND_DETAILS, // brand's items' images
         PHOTO_DETAILS, // /photos/[id] bodies (M5)
       ]
+    case 'material':
+      return [
+        MATERIALS_LIST,
+        SITEMAP,
+        MATERIAL_DETAILS,
+        ITEM_DETAILS,
+      ]
     case 'category':
       return [
         HOME,
         PROJECTS_LIST,
         ITEMS_LIST,
         PHOTOS_LIST,
+        MATERIALS_LIST,
         PROJECT_DETAILS,
         ITEM_DETAILS,
         BRAND_DETAILS,
         PHOTO_DETAILS, // project category badges on photo detail (M5)
+        MATERIAL_DETAILS,
       ]
     case 'site_settings':
     case 'home_featured':

@@ -15,16 +15,20 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status')
     const search = searchParams.get('search')
+    const idsParam = searchParams.get('ids')
+    const ids = idsParam ? idsParam.split(',').map((s) => s.trim()).filter(Boolean) : []
     const { page, limit, offset, sortCol, ascending } = parseListQuery(searchParams, {
       sortable: ['created_at', 'name_ko'],
       defaultSort: 'created_at',
-      defaultLimit: 10,
+      defaultLimit: ids.length > 0 ? Math.max(ids.length, 50) : 10,
     })
 
     let query = supabase
       .from('brands')
       .select(BRAND_SELECT, { count: 'exact' })
       .order(sortCol, { ascending })
+
+    if (ids.length > 0) query = query.in('id', ids)
 
     if (status && status !== 'all') query = query.eq('status', status as 'visible' | 'hidden')
     const orFilter = orIlike(['name_ko', 'name_en', 'description'], search ?? '')

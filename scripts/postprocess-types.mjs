@@ -17,7 +17,8 @@ export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
 export type ProjectStatus = 'draft' | 'published' | 'hidden'
 export type ItemStatus = 'available' | 'discontinued' | 'hidden'
 export type BrandStatus = 'visible' | 'hidden'
-export type CategoryType = 'project' | 'item'
+export type MaterialStatus = 'visible' | 'hidden'
+export type CategoryType = 'project' | 'item' | 'material'
 `
 
 let src = readFileSync(FILE, 'utf8')

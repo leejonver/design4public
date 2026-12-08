@@ -138,6 +138,15 @@ export default function ItemDetailPage() {
                 <InfoRow label="아이템명">
                   <span className="font-medium text-gray-900">{item.name}</span>
                 </InfoRow>
+                <InfoRow label="제품 코드">
+                  {item.productCode ? (
+                    <Badge colorPalette="contrast" size="sm">
+                      {item.productCode}
+                    </Badge>
+                  ) : (
+                    <span className="text-gray-400">-</span>
+                  )}
+                </InfoRow>
                 <InfoRow label="설명">
                   <p className="whitespace-pre-wrap text-gray-700">{item.description}</p>
                 </InfoRow>
@@ -190,6 +199,27 @@ export default function ItemDetailPage() {
                         <Badge key={tag.id} colorPalette="hint" size="sm">
                           {tag.name}
                         </Badge>
+                      ))
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </div>
+                </InfoRow>
+                <InfoRow label="적용 마감재">
+                  <div className="flex flex-wrap gap-2">
+                    {item.materials?.length ? (
+                      item.materials.map((material) => (
+                        <button
+                          key={material.id}
+                          type="button"
+                          onClick={() => router.push(`/admin/materials/${material.id}`)}
+                        >
+                          <Badge colorPalette="primary" size="sm">
+                            {material.code && material.code !== material.name
+                              ? `${material.code} · ${material.name}`
+                              : material.name}
+                          </Badge>
+                        </button>
                       ))
                     ) : (
                       <span className="text-gray-400">-</span>

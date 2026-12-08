@@ -1,5 +1,5 @@
 import { supabase } from "./supabase/public";
-import { unionById } from "./relations";
+import { dedupeById, unionById } from "./relations";
 import type {
   BrandDetail,
   BrandSummary,
@@ -7,6 +7,7 @@ import type {
   HomeData,
   ItemDetail,
   ItemSummary,
+  MaterialSummary,
   PhotoDetail,
   PhotoFeedItem,
   PhotoLite,
@@ -17,7 +18,13 @@ import type {
 /* ============================================================
    Raw row helpers (the embedded shapes PostgREST returns)
    ============================================================ */
-type RawPhoto = { id: string; image_url: string; alt_text: string | null; title: string | null };
+type RawPhoto = {
+  id: string;
+  image_url: string;
+  alt_text: string | null;
+  title: string | null;
+  photo_items?: Raw[] | null;
+};
 type RawProjectPhoto = { is_main: boolean | null; order: number | null; photos: RawPhoto | null };
 type RawPhotoItem = { is_main: boolean | null; order: number | null; photos: { image_url: string } | null };
 type RawCategoryJoin = { categories: { id?: string; name: string } | null };
@@ -50,12 +57,21 @@ function galleryFrom(rows: RawProjectPhoto[] | null | undefined): PhotoLite[] {
   return [...rows]
     .sort(byOrder)
     .filter((r) => r.photos?.image_url)
-    .map((r) => ({
-      id: r.photos!.id,
-      url: r.photos!.image_url,
-      alt: r.photos!.alt_text,
-      title: r.photos!.title,
-    }));
+    .map((r) => {
+      const photoItems: ItemSummary[] = dedupeById(
+        (r.photos!.photo_items ?? [])
+          .map((pi: Raw) => pi.items)
+          .filter((it: Raw) => it && it.status !== "hidden")
+          .map(normalizeItemSummary),
+      );
+      return {
+        id: r.photos!.id,
+        url: r.photos!.image_url,
+        alt: r.photos!.alt_text,
+        title: r.photos!.title,
+        ...(r.photos!.photo_items !== undefined ? { items: photoItems } : {}),
+      };
+    });
 }
 
 function itemImageFrom(rows: RawPhotoItem[] | null | undefined): string | null {
@@ -92,6 +108,7 @@ function normalizeItemSummary(it: Raw): ItemSummary {
     id: it.id,
     slug: it.slug,
     name: it.name,
+    productCode: it.product_code ?? null,
     description: it.description ?? null,
     naraUrl: it.nara_url ?? null,
     image: itemImageFrom(it.photo_items),
@@ -100,6 +117,29 @@ function normalizeItemSummary(it: Raw): ItemSummary {
     brandSlug: it.brands?.slug ?? null,
     categories: categoryNames(it.item_categories),
     updatedAt: it.updated_at,
+  };
+}
+
+function normalizeMaterialSummary(m: Raw): MaterialSummary {
+  const items: ItemSummary[] = dedupeById(
+    (m.item_materials ?? [])
+      .map((im: Raw) => im.items)
+      .filter((it: Raw) => it && it.status !== "hidden")
+      .map(normalizeItemSummary),
+  );
+  return {
+    id: m.id,
+    slug: m.slug,
+    name: m.name,
+    code: m.code ?? null,
+    categoryId: m.category_id ?? null,
+    categoryName: m.categories?.name ?? null,
+    imageUrl: m.image_url ?? null,
+    description: m.description ?? null,
+    order: m.order ?? 0,
+    items,
+    createdAt: m.created_at,
+    updatedAt: m.updated_at,
   };
 }
 
@@ -129,10 +169,16 @@ const PROJECT_SUMMARY_SELECT = `
 `;
 
 const ITEM_SUMMARY_SELECT = `
-  id,slug,name,description,nara_url,status,brand_id,updated_at,
+  id,slug,name,product_code,description,nara_url,status,brand_id,updated_at,
   brands(name_ko,name_en,slug),
   photo_items(is_main,order,photos(id,image_url,alt_text,title)),
   item_categories(categories(id,name))
+`;
+
+const MATERIAL_SUMMARY_SELECT = `
+  id,slug,name,code,category_id,image_url,description,status,order,created_at,updated_at,
+  categories(id,name),
+  item_materials(items(${ITEM_SUMMARY_SELECT}))
 `;
 
 const PHOTO_FEED_SELECT = `
@@ -206,7 +252,7 @@ export async function fetchProjectBySlug(slug: string): Promise<ProjectDetail | 
   const derived: ItemSummary[] = ((data as Raw).project_photos ?? [])
     .flatMap((pp: Raw) => pp.photos?.photo_items ?? [])
     .map((pi: Raw) => pi.items)
-    .filter(Boolean)
+    .filter((it: Raw) => it && it.status !== "hidden")
     .map(normalizeItemSummary);
   const items = unionById(direct, derived);
 
@@ -231,7 +277,10 @@ export async function fetchItems(filters: ItemFilters = {}): Promise<ItemSummary
   if (filters.q) {
     const k = filters.q.toLowerCase();
     items = items.filter((i) =>
-      [i.name, i.description, i.brandName, i.brandNameEn, ...i.categories].join(" ").toLowerCase().includes(k)
+      [i.productCode, i.name, i.description, i.brandName, i.brandNameEn, ...i.categories]
+        .join(" ")
+        .toLowerCase()
+        .includes(k)
     );
   }
   if (filters.category && filters.category !== "All") {
@@ -248,10 +297,11 @@ export async function fetchItemBySlug(slug: string): Promise<ItemDetail | null> 
   const { data, error } = await supabase
     .from("items")
     .select(
-      `id,slug,name,description,nara_url,status,brand_id,
+      `id,slug,name,product_code,description,nara_url,status,brand_id,
        brands(id,slug,name_ko,name_en,description,logo_image_url,cover_image_url,website_url),
        photo_items(is_main,order,photos(id,image_url,alt_text,title,project_photos(projects(${PROJECT_SUMMARY_SELECT})))),
        item_categories(categories(id,name)),
+       item_materials(materials(id,slug,name,code,category_id,image_url,description,status,order,created_at,updated_at,categories(id,name))),
        project_items(projects(${PROJECT_SUMMARY_SELECT}))`
     )
     .eq("slug", slug)
@@ -280,7 +330,12 @@ export async function fetchItemBySlug(slug: string): Promise<ItemDetail | null> 
     .map(normalizeProjectSummary);
   const projects = unionById(directProjects, derivedProjects);
 
-  return { ...summary, gallery, brand, projects };
+  const materials: MaterialSummary[] = ((data as Raw).item_materials ?? [])
+    .map((im: Raw) => im.materials)
+    .filter((m: Raw) => m && m.status === "visible")
+    .map(normalizeMaterialSummary);
+
+  return { ...summary, gallery, brand, projects, materials };
 }
 
 /* ============================================================
@@ -414,9 +469,23 @@ export async function fetchPhotoById(id: string): Promise<PhotoDetail | null> {
 }
 
 /* ============================================================
+   Materials
+   ============================================================ */
+export async function fetchMaterials(): Promise<MaterialSummary[]> {
+  const { data, error } = await supabase
+    .from("materials")
+    .select(MATERIAL_SUMMARY_SELECT)
+    .eq("status", "visible")
+    .order("order", { ascending: true })
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map(normalizeMaterialSummary);
+}
+
+/* ============================================================
    Categories / home
    ============================================================ */
-export async function fetchCategories(type: "project" | "item"): Promise<Category[]> {
+export async function fetchCategories(type: "project" | "item" | "material"): Promise<Category[]> {
   const { data, error } = await supabase
     .from("categories")
     .select("id,name,type")

@@ -12,6 +12,7 @@ import {
   Armchair,
   Store,
   Image as ImageIcon,
+  Layers,
 } from "lucide-react";
 import type { EntityType, SearchGroups, SearchHit } from "@/lib/search/query";
 
@@ -22,6 +23,7 @@ const POPULAR = ["라운지 소파", "태스크 체어", "공공 프로젝트", 
 const CATS = [
   { key: "projects", label: "프로젝트", href: "/projects", Icon: LayoutGrid },
   { key: "items", label: "아이템", href: "/items", Icon: Armchair },
+  { key: "materials", label: "마감재", href: "/materials", Icon: Layers },
   { key: "brands", label: "브랜드", href: "/brands", Icon: Store },
   { key: "photos", label: "포토", href: "/photos", Icon: ImageIcon },
 ] as const;
@@ -29,13 +31,20 @@ const CATS = [
 const SECTION_LABEL: Record<EntityType, string> = {
   project: "프로젝트",
   item: "아이템",
+  material: "마감재",
   brand: "브랜드",
   photo: "포토",
 };
 // Dropdown section order.
-const SECTION_ORDER: EntityType[] = ["project", "item", "brand", "photo"];
+const SECTION_ORDER: EntityType[] = ["project", "item", "material", "brand", "photo"];
 
-const emptyGroups = (): SearchGroups => ({ project: [], item: [], brand: [], photo: [] });
+const emptyGroups = (): SearchGroups => ({
+  project: [],
+  item: [],
+  material: [],
+  brand: [],
+  photo: [],
+});
 
 function Thumb({ img, title, square }: { img: string | null; title: string; square?: boolean }) {
   return (
@@ -150,13 +159,13 @@ export function BrandSearch({
     };
   }, [ql]);
 
-  const totalHits = SECTION_ORDER.reduce((n, k) => n + groups[k].length, 0);
+  const totalHits = SECTION_ORDER.reduce((n, k) => n + (groups[k]?.length ?? 0), 0);
 
   // Flat option list for keyboard nav: the "run" row first, then hits in section order.
   const options = useMemo<Option[]>(() => {
     if (!ql) return [];
     const o: Option[] = [{ kind: "run", label: ql }];
-    for (const k of SECTION_ORDER) for (const hit of groups[k]) o.push({ kind: "hit", data: hit });
+    for (const k of SECTION_ORDER) for (const hit of groups[k] ?? []) o.push({ kind: "hit", data: hit });
     return o;
   }, [ql, groups]);
 
@@ -339,10 +348,10 @@ export function BrandSearch({
               </button>
 
               {SECTION_ORDER.map((sec) =>
-                groups[sec].length > 0 ? (
+                (groups[sec]?.length ?? 0) > 0 ? (
                   <div key={sec}>
                     <div className="d4p-srch-sec">{SECTION_LABEL[sec]}</div>
-                    {groups[sec].map((hit) => {
+                    {(groups[sec] ?? []).map((hit) => {
                       const idx = options.findIndex((o) => o.kind === "hit" && o.data === hit);
                       return (
                         <ResultRow

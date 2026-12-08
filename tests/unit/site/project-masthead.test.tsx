@@ -47,3 +47,31 @@ it("describes project photos using authored text before the project fallback", (
   expect(screen.getByRole('img', { name: '라운지 테이블과 의자' })).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Test 사진 2' })).toBeInTheDocument();
 });
+
+it("shows only the active photo's linked items and leaves the area blank when none are linked", () => {
+  const withPhotoItems: ProjectDetail = {
+    ...project,
+    gallery: [
+      {
+        id: "a", url: "/a.jpg", alt: null, title: null,
+        items: [{
+          id: "i1", slug: "sofa-1", name: "라운지 소파", productCode: "SF01",
+          description: null, naraUrl: null, image: null,
+          brandName: "디자인포퍼블릭", brandNameEn: null, brandSlug: "d4p",
+          categories: ["Sofa"], updatedAt: "",
+        }],
+      },
+      { id: "b", url: "/b.jpg", alt: null, title: null, items: [] },
+    ],
+  };
+
+  render(<ProjectMasthead project={withPhotoItems} />);
+  expect(screen.getByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).toBeVisible();
+  expect(screen.getByText('라운지 소파')).toBeVisible();
+
+  // Clicking the second thumbnail switches to a photo with no tagged items → section stays blank
+  fireEvent.click(screen.getByRole('button', { name: 'Test 썸네일 2' }));
+  expect(screen.queryByRole('heading', { level: 2, name: '이 공간에 사용된 가구' })).not.toBeInTheDocument();
+  expect(screen.queryByText('라운지 소파')).not.toBeInTheDocument();
+  expect(screen.queryByText(/연결된 아이템이 없습니다/)).not.toBeInTheDocument();
+});

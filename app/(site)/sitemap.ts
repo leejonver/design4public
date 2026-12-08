@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const legalPaths = ["/privacy", "/terms"];
-  const otherStaticPaths = ["/", "/projects", "/items", "/brands", "/photos"];
+  const otherStaticPaths = ["/", "/projects", "/items", "/materials", "/brands", "/photos"];
   const staticRoutes: MetadataRoute.Sitemap = [
     ...otherStaticPaths.map((path) => ({
       url: `${SITE_URL}${path === "/" ? "" : path}`,
