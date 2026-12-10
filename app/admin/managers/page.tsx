@@ -421,84 +421,77 @@ export default function ManagersPage() {
   const columns: DataTableColumn<Manager>[] = [
     {
       key: 'name',
-      header: '이름',
+      header: '관리자',
       sortable: true,
-      nowrap: true,
       render: (m) => {
         const isSelf = m.id === user?.id;
         return (
-          <div className="flex items-center gap-2 whitespace-nowrap">
+          <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-v-primary-200 text-xs font-medium text-white">
               {m.name?.charAt(0) || m.email.charAt(0).toUpperCase()}
             </div>
-            {editingId === m.id ? (
-              <div className="flex items-center gap-1">
-                <TextInput
-                  value={editingName}
-                  onValueChange={setEditingName}
-                  placeholder="이름을 입력하세요"
-                  aria-label="이름 편집"
-                  className="w-32"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                      saveEditName(m.id);
-                    }
-                    if (e.key === 'Escape') cancelEditName();
-                  }}
-                />
-                <IconButton
-                  size="sm"
-                  variant="ghost"
-                  colorPalette="success"
-                  aria-label="이름 저장"
-                  onClick={() => saveEditName(m.id)}
-                >
-                  <ConfirmOutlineIcon size={16} />
-                </IconButton>
-                <IconButton
-                  size="sm"
-                  variant="ghost"
-                  colorPalette="secondary"
-                  aria-label="편집 취소"
-                  onClick={cancelEditName}
-                >
-                  <CloseOutlineIcon size={16} />
-                </IconButton>
+            <div className="min-w-0">
+              {editingId === m.id ? (
+                <div className="flex items-center gap-1">
+                  <TextInput
+                    value={editingName}
+                    onValueChange={setEditingName}
+                    placeholder="이름을 입력하세요"
+                    aria-label="이름 편집"
+                    className="w-32"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                        saveEditName(m.id);
+                      }
+                      if (e.key === 'Escape') cancelEditName();
+                    }}
+                  />
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    colorPalette="success"
+                    aria-label="이름 저장"
+                    onClick={() => saveEditName(m.id)}
+                  >
+                    <ConfirmOutlineIcon size={16} />
+                  </IconButton>
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    colorPalette="secondary"
+                    aria-label="편집 취소"
+                    onClick={cancelEditName}
+                  >
+                    <CloseOutlineIcon size={16} />
+                  </IconButton>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 whitespace-nowrap">
+                  <span className="font-medium text-gray-900">{m.name || '(이름 없음)'}</span>
+                  {isSelf && (
+                    <Badge colorPalette="hint" size="sm">
+                      나
+                    </Badge>
+                  )}
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    colorPalette="secondary"
+                    aria-label="이름 수정"
+                    onClick={() => startEditName(m)}
+                  >
+                    <EditOutlineIcon size={14} />
+                  </IconButton>
+                </div>
+              )}
+              <div className="truncate text-xs text-gray-500" title={m.email}>
+                {m.email}
               </div>
-            ) : (
-              <div className="flex items-center gap-1">
-                <span className="font-medium text-gray-900">{m.name || '(이름 없음)'}</span>
-                {isSelf && (
-                  <Badge colorPalette="hint" size="sm">
-                    나
-                  </Badge>
-                )}
-                <IconButton
-                  size="sm"
-                  variant="ghost"
-                  colorPalette="secondary"
-                  aria-label="이름 수정"
-                  onClick={() => startEditName(m)}
-                >
-                  <EditOutlineIcon size={14} />
-                </IconButton>
-              </div>
-            )}
+            </div>
           </div>
         );
       },
-    },
-    {
-      key: 'email',
-      header: '이메일',
-      sortable: true,
-      truncate: true,
-      render: (m) => (
-        <span className="block max-w-[190px] truncate text-sm text-gray-600" title={m.email}>
-          {m.email}
-        </span>
-      ),
     },
     {
       key: 'role',
@@ -551,10 +544,10 @@ export default function ManagersPage() {
     {
       key: 'actions',
       header: '작업',
-      width: 'w-48',
+      width: 'w-56',
       nowrap: true,
       render: (m) => (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex items-center gap-1 whitespace-nowrap">
           {m.approvalStatus !== 'approved' && (
             <Button
               size="sm"
