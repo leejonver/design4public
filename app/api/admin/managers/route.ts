@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       .select('id, email, name, role, status, last_login_at, created_at, updated_at', {
         count: 'exact',
       })
-      .order(sortCol, { ascending })
+      .order(sortCol, { ascending, nullsFirst: false })
 
     if (status && status !== 'all')
       query = query.eq('status', status as 'pending' | 'approved' | 'rejected')
@@ -35,12 +35,24 @@ export async function GET(request: NextRequest) {
     if (orFilter) query = query.or(orFilter)
     query = query.range(offset, offset + limit - 1)
 
-    const { data, error, count } = await query
+    const [{ data, error, count }, { data: summaryRows }] = await Promise.all([
+      query,
+      supabaseAdmin.from('profiles').select('role, status'),
+    ])
     if (error) throw error
+
+    const rows = summaryRows ?? []
+    const summary = {
+      total: rows.length,
+      approved: rows.filter((r) => r.status === 'approved').length,
+      pending: rows.filter((r) => r.status === 'pending').length,
+      rejected: rows.filter((r) => r.status === 'rejected').length,
+      masters: rows.filter((r) => r.role === 'master' && r.status === 'approved').length,
+    }
 
     return NextResponse.json({
       success: true,
-      data: { items: (data ?? []).map(mapManager), total: count || 0, page, limit },
+      data: { items: (data ?? []).map(mapManager), total: count || 0, page, limit, summary },
     })
   } catch (error) {
     if (error instanceof Error && error.name === 'AuthError') return authErrorResponse(error)

@@ -16,6 +16,7 @@ interface AuthContextType {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  refreshProfile: () => Promise<void>
   isMaster: boolean
   isAdmin: boolean
   isContentManager: boolean
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading,
     login,
     logout,
+    refreshProfile: refresh,
     isMaster,
     isAdmin,
     isContentManager,

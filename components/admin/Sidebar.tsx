@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Button, IconButton, Text, Badge } from '@vapor-ui/core';
+import { Button, Callout, Dialog, Field, IconButton, Spinner, Text, TextInput, Badge } from '@vapor-ui/core';
 import {
   FolderOutlineIcon,
   ImageOutlineIcon,
@@ -14,6 +15,7 @@ import {
   HomeOutlineIcon,
   ChevronLeftOutlineIcon,
   ChevronRightOutlineIcon,
+  LockOutlineIcon,
   OutOutlineIcon,
 } from '@vapor-ui/icons';
 import { useAuth } from '@/components/admin/AuthContext';
@@ -44,10 +46,55 @@ const NAV = [
   { key: 'categories', href: '/admin/categories', label: '카테고리 설정', Icon: SettingOutlineIcon },
 ] as const;
 
+const PASSWORD_RE = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
+
 export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout, isMaster } = useAuth();
+
+  const [pwOpen, setPwOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState<string | null>(null);
+
+  const resetPwDialog = () => {
+    setNewPassword('');
+    setConfirmPassword('');
+    setPwError(null);
+    setPwSuccess(null);
+  };
+
+  const handlePasswordChange = async () => {
+    setPwError(null);
+    setPwSuccess(null);
+    if (!PASSWORD_RE.test(newPassword)) {
+      setPwError('비밀번호는 영문과 숫자를 포함해 8자 이상이어야 합니다.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError('비밀번호 확인이 일치하지 않습니다.');
+      return;
+    }
+    setPwSaving(true);
+    try {
+      const { supabase } = await import('@/lib/supabase/browser');
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setPwError(error.message || '비밀번호 변경에 실패했습니다.');
+      } else {
+        setPwSuccess('비밀번호가 변경되었습니다.');
+        setNewPassword('');
+        setConfirmPassword('');
+      }
+    } catch (e) {
+      setPwError(e instanceof Error ? e.message : '비밀번호 변경 중 오류가 발생했습니다.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
 
   const items = isMaster
     ? [
@@ -130,6 +177,18 @@ export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
               {user?.name?.charAt(0) || 'U'}
             </div>
             <IconButton
+              aria-label="비밀번호 변경"
+              size="sm"
+              variant="ghost"
+              colorPalette="secondary"
+              onClick={() => {
+                resetPwDialog();
+                setPwOpen(true);
+              }}
+            >
+              <LockOutlineIcon size={18} />
+            </IconButton>
+            <IconButton
               aria-label="로그아웃"
               size="sm"
               variant="ghost"
@@ -141,7 +200,7 @@ export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
           </div>
         ) : (
           <>
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-3 flex items-center gap-2">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-v-primary-200 text-sm font-medium text-white">
                 {user?.name?.charAt(0) || 'U'}
               </div>
@@ -150,12 +209,90 @@ export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
                 <div className="text-xs text-gray-500">{roleLabel}</div>
               </div>
             </div>
-            <Button variant="outline" colorPalette="secondary" onClick={handleLogout} className="w-full">
-              로그아웃
-            </Button>
+            <div className="space-y-1.5">
+              <Button
+                variant="ghost"
+                colorPalette="secondary"
+                size="sm"
+                onClick={() => {
+                  resetPwDialog();
+                  setPwOpen(true);
+                }}
+                className="w-full"
+              >
+                <LockOutlineIcon size={14} />
+                비밀번호 변경
+              </Button>
+              <Button variant="outline" colorPalette="secondary" onClick={handleLogout} className="w-full">
+                로그아웃
+              </Button>
+            </div>
           </>
         )}
       </div>
+
+      <Dialog.Root
+        open={pwOpen}
+        onOpenChange={(next) => {
+          setPwOpen(next);
+          if (!next) resetPwDialog();
+        }}
+      >
+        <Dialog.Popup>
+          <Dialog.Title>내 비밀번호 변경</Dialog.Title>
+          <Dialog.Body>
+            <div className="flex flex-col gap-4 py-2">
+              {pwError ? <Callout.Root colorPalette="danger">{pwError}</Callout.Root> : null}
+              {pwSuccess ? <Callout.Root colorPalette="success">{pwSuccess}</Callout.Root> : null}
+              <Field.Root>
+                <Field.Label>새 비밀번호</Field.Label>
+                <TextInput
+                  type="password"
+                  value={newPassword}
+                  onValueChange={setNewPassword}
+                  placeholder="영문·숫자 포함 8자 이상"
+                  autoComplete="new-password"
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>새 비밀번호 확인</Field.Label>
+                <TextInput
+                  type="password"
+                  value={confirmPassword}
+                  onValueChange={setConfirmPassword}
+                  placeholder="비밀번호를 다시 입력하세요"
+                  autoComplete="new-password"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                      e.preventDefault();
+                      handlePasswordChange();
+                    }
+                  }}
+                />
+              </Field.Root>
+            </div>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Button
+              variant="outline"
+              colorPalette="secondary"
+              onClick={() => setPwOpen(false)}
+              disabled={pwSaving}
+            >
+              닫기
+            </Button>
+            <Button
+              variant="fill"
+              colorPalette="primary"
+              onClick={handlePasswordChange}
+              disabled={pwSaving}
+            >
+              {pwSaving ? <Spinner size="md" /> : '변경하기'}
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Popup>
+      </Dialog.Root>
     </aside>
   );
 }
