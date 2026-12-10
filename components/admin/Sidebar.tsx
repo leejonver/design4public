@@ -238,8 +238,13 @@ export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
           if (!next) resetPwDialog();
         }}
       >
-        <Dialog.Popup>
-          <Dialog.Title>내 비밀번호 변경</Dialog.Title>
+        <Dialog.Popup
+          className="z-50 max-w-[92vw]"
+          overlayElement={<Dialog.OverlayPrimitive className="z-40" />}
+        >
+          <Dialog.Header>
+            <Dialog.Title>내 비밀번호 변경</Dialog.Title>
+          </Dialog.Header>
           <Dialog.Body>
             <div className="flex flex-col gap-4 py-2">
               {pwError ? <Callout.Root colorPalette="danger">{pwError}</Callout.Root> : null}
@@ -273,7 +278,7 @@ export default function Sidebar({ collapsed, onToggle, counts }: SidebarProps) {
               </Field.Root>
             </div>
           </Dialog.Body>
-          <Dialog.Footer>
+          <Dialog.Footer className="justify-end gap-2">
             <Button
               variant="outline"
               colorPalette="secondary"

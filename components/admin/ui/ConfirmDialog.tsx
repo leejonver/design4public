@@ -28,8 +28,13 @@ export default function ConfirmDialog({
         if (!next) onCancel();
       }}
     >
-      <Dialog.Popup>
-        <Dialog.Title>{title}</Dialog.Title>
+      <Dialog.Popup
+        className="z-50 max-w-[92vw]"
+        overlayElement={<Dialog.OverlayPrimitive className="z-40" />}
+      >
+        <Dialog.Header>
+          <Dialog.Title>{title}</Dialog.Title>
+        </Dialog.Header>
         {description ? (
           <Dialog.Body>
             <Text typography="body2" render={<p />} className="text-gray-600">
@@ -37,7 +42,7 @@ export default function ConfirmDialog({
             </Text>
           </Dialog.Body>
         ) : null}
-        <Dialog.Footer>
+        <Dialog.Footer className="justify-end gap-2">
           <Button variant="outline" colorPalette="secondary" onClick={onCancel} disabled={loading}>
             취소
           </Button>

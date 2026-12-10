@@ -10,6 +10,8 @@ vi.mock('@vapor-ui/core', () => ({
   Dialog: {
     Root: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     Popup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    OverlayPrimitive: () => <div />,
+    Header: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     Title: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
     Body: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     Footer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

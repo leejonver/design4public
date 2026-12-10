@@ -423,11 +423,12 @@ export default function ManagersPage() {
       key: 'name',
       header: '이름',
       sortable: true,
+      nowrap: true,
       render: (m) => {
         const isSelf = m.id === user?.id;
         return (
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-v-primary-200 text-sm font-medium text-white">
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-v-primary-200 text-xs font-medium text-white">
               {m.name?.charAt(0) || m.email.charAt(0).toUpperCase()}
             </div>
             {editingId === m.id ? (
@@ -437,7 +438,7 @@ export default function ManagersPage() {
                   onValueChange={setEditingName}
                   placeholder="이름을 입력하세요"
                   aria-label="이름 편집"
-                  className="w-40"
+                  className="w-32"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -466,7 +467,7 @@ export default function ManagersPage() {
                 </IconButton>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <span className="font-medium text-gray-900">{m.name || '(이름 없음)'}</span>
                 {isSelf && (
                   <Badge colorPalette="hint" size="sm">
@@ -494,7 +495,7 @@ export default function ManagersPage() {
       sortable: true,
       truncate: true,
       render: (m) => (
-        <span className="text-gray-600" title={m.email}>
+        <span className="block max-w-[190px] truncate text-sm text-gray-600" title={m.email}>
           {m.email}
         </span>
       ),
@@ -502,7 +503,7 @@ export default function ManagersPage() {
     {
       key: 'role',
       header: '역할',
-      width: 'w-40',
+      width: 'w-32',
       nowrap: true,
       render: (m) =>
         m.id === user?.id ? (
@@ -516,14 +517,14 @@ export default function ManagersPage() {
             options={ROLE_OPTIONS}
             ariaLabel="역할 변경"
             size="sm"
-            className="w-32"
+            className="w-28"
           />
         ),
     },
     {
       key: 'approvalStatus',
       header: '승인상태',
-      width: 'w-24',
+      width: 'w-20',
       nowrap: true,
       render: (m) => <StatusBadge kind="approval" value={m.approvalStatus} />,
     },
@@ -531,11 +532,11 @@ export default function ManagersPage() {
       key: 'last_login_at',
       header: '최근 로그인',
       sortable: true,
-      width: 'w-44',
+      width: 'w-36',
       nowrap: true,
       render: (m) => (
-        <span className="text-gray-600" title={m.lastLoginAt ?? undefined}>
-          {m.lastLoginAt ? formatDateTime(m.lastLoginAt) : '로그인 기록 없음'}
+        <span className="text-xs tabular-nums text-gray-600" title={m.lastLoginAt ?? undefined}>
+          {m.lastLoginAt ? formatDateTime(m.lastLoginAt) : '기록 없음'}
         </span>
       ),
     },
@@ -543,17 +544,17 @@ export default function ManagersPage() {
       key: 'created_at',
       header: '가입일',
       sortable: true,
-      width: 'w-28',
+      width: 'w-24',
       nowrap: true,
-      render: (m) => <span className="text-gray-600">{formatDate(m.createdAt)}</span>,
+      render: (m) => <span className="text-xs tabular-nums text-gray-600">{formatDate(m.createdAt)}</span>,
     },
     {
       key: 'actions',
       header: '작업',
-      width: 'w-64',
+      width: 'w-48',
       nowrap: true,
       render: (m) => (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           {m.approvalStatus !== 'approved' && (
             <Button
               size="sm"
@@ -783,8 +784,13 @@ export default function ManagersPage() {
           if (!next) setInviteError(null);
         }}
       >
-        <Dialog.Popup>
-          <Dialog.Title>관리자 초대</Dialog.Title>
+        <Dialog.Popup
+          className="z-50 max-w-[92vw]"
+          overlayElement={<Dialog.OverlayPrimitive className="z-40" />}
+        >
+          <Dialog.Header>
+            <Dialog.Title>관리자 초대</Dialog.Title>
+          </Dialog.Header>
           <Dialog.Body>
             <div className="flex flex-col gap-4 py-2">
               {inviteError ? <Callout.Root colorPalette="danger">{inviteError}</Callout.Root> : null}
@@ -836,7 +842,7 @@ export default function ManagersPage() {
               </Field.Root>
             </div>
           </Dialog.Body>
-          <Dialog.Footer>
+          <Dialog.Footer className="justify-end gap-2">
             <Button
               variant="outline"
               colorPalette="secondary"
@@ -859,8 +865,13 @@ export default function ManagersPage() {
           if (!next) setResetTarget(null);
         }}
       >
-        <Dialog.Popup className="w-[520px] max-w-[92vw]">
-          <Dialog.Title>비밀번호 초기화</Dialog.Title>
+        <Dialog.Popup
+          className="z-50 w-[520px] max-w-[92vw]"
+          overlayElement={<Dialog.OverlayPrimitive className="z-40" />}
+        >
+          <Dialog.Header>
+            <Dialog.Title>비밀번호 초기화</Dialog.Title>
+          </Dialog.Header>
           <Dialog.Body>
             {resetTarget && (
               <div className="flex flex-col gap-4 py-2">
@@ -975,7 +986,7 @@ export default function ManagersPage() {
               </div>
             )}
           </Dialog.Body>
-          <Dialog.Footer>
+          <Dialog.Footer className="justify-end gap-2">
             <Button
               variant="outline"
               colorPalette="secondary"
