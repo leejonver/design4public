@@ -21,6 +21,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
     from: vi.fn(),
     auth: {
+      resetPasswordForEmail: vi.fn(),
       admin: {
         generateLink: vi.fn(),
         updateUserById: vi.fn(),
@@ -46,6 +47,7 @@ function makeQB(result: { data: unknown; error: unknown }) {
 }
 
 const fromMock = supabaseAdmin.from as unknown as Mock
+const resetPasswordForEmail = supabaseAdmin.auth.resetPasswordForEmail as unknown as Mock
 const generateLink = supabaseAdmin.auth.admin.generateLink as unknown as Mock
 const updateUserById = supabaseAdmin.auth.admin.updateUserById as unknown as Mock
 
@@ -71,6 +73,41 @@ describe('POST /api/admin/managers/[id]/reset-password', () => {
       params: Promise.resolve({ id: 'missing' }),
     })
     expect(res.status).toBe(404)
+  })
+
+  it('기본(email) 모드에서 Supabase 재설정 메일을 발송한다', async () => {
+    fromMock.mockReturnValueOnce(
+      makeQB({ data: { id: 'u1', email: 'user@d4p.test', status: 'approved' }, error: null }),
+    )
+    resetPasswordForEmail.mockResolvedValue({ data: {}, error: null })
+
+    const res = await resetPost(makeReq({}) as never, {
+      params: Promise.resolve({ id: 'u1' }),
+    })
+    const json = await res.json()
+    expect(res.status).toBe(200)
+    expect(json.success).toBe(true)
+    expect(json.data.mode).toBe('email')
+    expect(resetPasswordForEmail).toHaveBeenCalledWith('user@d4p.test', {
+      redirectTo: 'https://www.design4public.com/admin/reset-password',
+    })
+  })
+
+  it('email 모드에서 Supabase 레이트 리밋이면 429를 반환한다', async () => {
+    fromMock.mockReturnValueOnce(
+      makeQB({ data: { id: 'u1', email: 'user@d4p.test', status: 'approved' }, error: null }),
+    )
+    resetPasswordForEmail.mockResolvedValue({
+      data: null,
+      error: { message: 'email rate limit exceeded', status: 429 },
+    })
+
+    const res = await resetPost(makeReq({ mode: 'email' }) as never, {
+      params: Promise.resolve({ id: 'u1' }),
+    })
+    const json = await res.json()
+    expect(res.status).toBe(429)
+    expect(json.error).toContain('발송 한도')
   })
 
   it('link 모드에서 1회용 recovery 링크를 발급한다', async () => {

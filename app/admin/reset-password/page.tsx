@@ -25,6 +25,17 @@ export default function ResetPasswordPage() {
     let active = true;
     (async () => {
       const url = new URL(window.location.href);
+
+      const code = url.searchParams.get('code');
+      if (code) {
+        const { error: cErr } = await supabase.auth.exchangeCodeForSession(code);
+        if (!cErr && active) {
+          window.history.replaceState(null, '', window.location.pathname);
+          setPhase('ready');
+          return;
+        }
+      }
+
       const tokenHash = url.searchParams.get('token_hash');
       if (tokenHash) {
         const { error: vErr } = await supabase.auth.verifyOtp({
@@ -112,7 +123,7 @@ export default function ResetPasswordPage() {
               유효하지 않은 재설정 링크
             </Text>
             <Text typography="body1" render={<p />} className="mt-4 text-gray-500">
-              비밀번호 재설정 링크가 만료되었거나 이미 사용되었습니다. 마스터 관리자에게 새 링크 발급을 요청해 주세요.
+              비밀번호 재설정 링크가 만료되었거나 이미 사용되었습니다. 로그인 페이지에서 재설정 메일을 다시 요청하거나 마스터 관리자에게 문의해 주세요.
             </Text>
             <Link href="/admin/login" className="mt-8 inline-block text-v-primary-100 hover:underline">
               로그인 페이지로 이동

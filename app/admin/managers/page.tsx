@@ -202,8 +202,9 @@ export default function ManagersPage() {
   const [inviting, setInviting] = useState(false);
 
   const [resetTarget, setResetTarget] = useState<Manager | null>(null);
-  const [resetMode, setResetMode] = useState<'link' | 'password'>('link');
+  const [resetMode, setResetMode] = useState<'email' | 'link' | 'password'>('email');
   const [resetPasswordInput, setResetPasswordInput] = useState('');
+  const [resetEmailSent, setResetEmailSent] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<string | null>(null);
   const [resetSavedPw, setResetSavedPw] = useState<string | null>(null);
   const [resetBusy, setResetBusy] = useState(false);
@@ -279,8 +280,9 @@ export default function ManagersPage() {
 
   const openResetDialog = (m: Manager) => {
     setResetTarget(m);
-    setResetMode('link');
+    setResetMode('email');
     setResetPasswordInput(generateTempPassword());
+    setResetEmailSent(null);
     setResetLink(null);
     setResetSavedPw(null);
     setResetError(null);
@@ -290,6 +292,7 @@ export default function ManagersPage() {
   const submitResetPassword = async () => {
     if (!resetTarget) return;
     setResetError(null);
+    setResetEmailSent(null);
     setResetLink(null);
     setResetSavedPw(null);
 
@@ -303,13 +306,17 @@ export default function ManagersPage() {
       const payload =
         resetMode === 'password'
           ? { mode: 'password', password: resetPasswordInput }
-          : { mode: 'link' };
+          : { mode: resetMode };
       const res = await api.post<{ actionLink?: string }>(
         `/managers/${resetTarget.id}/reset-password`,
         payload,
       );
       if (res.success) {
-        if (resetMode === 'link' && res.data?.actionLink) {
+        if (resetMode === 'email') {
+          const msg = `"${resetTarget.email}"로 비밀번호 재설정 메일을 발송했습니다.`;
+          setResetEmailSent(msg);
+          setFeedback({ type: 'success', text: msg });
+        } else if (resetMode === 'link' && res.data?.actionLink) {
           setResetLink(res.data.actionLink);
           setFeedback({ type: 'success', text: `"${resetTarget.email}" 비밀번호 재설정 링크를 발급했습니다.` });
         } else {
@@ -873,7 +880,19 @@ export default function ManagersPage() {
                   {resetTarget.name ? ` (${resetTarget.name})` : ''}
                 </Text>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={resetMode === 'email' ? 'fill' : 'outline'}
+                    colorPalette={resetMode === 'email' ? 'primary' : 'secondary'}
+                    onClick={() => {
+                      setResetMode('email');
+                      setResetError(null);
+                    }}
+                  >
+                    재설정 메일 발송
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -884,7 +903,7 @@ export default function ManagersPage() {
                       setResetError(null);
                     }}
                   >
-                    재설정 링크 발급
+                    링크 직접 발급
                   </Button>
                   <Button
                     type="button"
@@ -896,13 +915,22 @@ export default function ManagersPage() {
                       setResetError(null);
                     }}
                   >
-                    임시 비밀번호 직접 설정
+                    임시 비밀번호 설정
                   </Button>
                 </div>
 
                 {resetError ? <Callout.Root colorPalette="danger">{resetError}</Callout.Root> : null}
 
-                {resetMode === 'link' ? (
+                {resetMode === 'email' ? (
+                  <div className="space-y-3">
+                    <Text typography="body3" className="text-gray-500">
+                      Supabase 인증 메일러를 통해 대상 계정의 이메일로 비밀번호 재설정 링크를 바로 발송합니다.
+                    </Text>
+                    {resetEmailSent && (
+                      <Callout.Root colorPalette="success">{resetEmailSent}</Callout.Root>
+                    )}
+                  </div>
+                ) : resetMode === 'link' ? (
                   <div className="space-y-3">
                     <Text typography="body3" className="text-gray-500">
                       이메일 발송 제한과 무관하게 즉시 사용할 수 있는 1회용 비밀번호 재설정 링크를 생성합니다.
@@ -996,6 +1024,8 @@ export default function ManagersPage() {
             >
               {resetBusy ? (
                 <Spinner size="md" />
+              ) : resetMode === 'email' ? (
+                '재설정 메일 발송'
               ) : resetMode === 'link' ? (
                 '링크 생성'
               ) : (
